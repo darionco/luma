@@ -1353,3 +1353,10 @@ pairing while RegisterAgent was in flight and left that agent registered in
 BlueZ (one per sender), so every later tap failed with AlreadyExists. Once
 RegisterAgent is sent the agent is always unregistered, and an AlreadyExists
 reply is replaced by unregistering and registering again.
+
+`0431-introspect-answers-luma-vitals.patch`: `org.projectluma.Vitals1` may
+call `GetRunningApplications`, so luma-vitals' memory policy knows which app
+is in use. The spec conflicts with luma-vitals before .21, which marks that
+app `ManagedOOMPreference=avoid` while uresourced 0.5.4 runs: a loop that
+keeps the user's service manager busy. Checked in the packaged verification
+of `build-gnome-shell.sh`.
