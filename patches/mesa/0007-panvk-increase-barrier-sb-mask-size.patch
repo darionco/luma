@@ -1,0 +1,31 @@
+From 13835ddc20eea83532c86b74b52ed6d7f9948084 Mon Sep 17 00:00:00 2001
+From: Aksel Hjerpbakk <aksel.hjerpbakk@arm.com>
+Date: Tue, 13 Oct 2026 11:56:27 +0200
+Subject: [PATCH] panvk: increase barrier sb mask size
+
+current size is insufficient for +v11
+
+Reviewed-by: Lars-Ivar Hesselberg Simonsen <lars-ivar.simonsen@arm.com>
+Reviewed-by: Boris Brezillon <boris.brezillon@collabora.com>
+Reviewed-by: Daniel Stone <daniels@collabora.com>
+Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45774>
+---
+ src/panfrost/vulkan/csf/panvk_instr.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/panfrost/vulkan/csf/panvk_instr.h b/src/panfrost/vulkan/csf/panvk_instr.h
+index 788fcdad508..07df7628918 100644
+--- a/src/panfrost/vulkan/csf/panvk_instr.h
++++ b/src/panfrost/vulkan/csf/panvk_instr.h
+@@ -24,7 +24,7 @@ struct panvk_instr_end_args {
+    /* Depending on which work type is ended, one of the options below is valid. */
+    union {
+       struct {
+-         uint8_t wait_sb_mask;
++         uint16_t wait_sb_mask;
+          uint8_t wait_subqueue_mask;
+       } barrier;
+ 
+-- 
+2.53.0
+
