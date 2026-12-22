@@ -13,15 +13,19 @@ maintainers = ["@darionco"]
 [kernel]
 # Not yet published: Luma creates the `mt6878` family branch on SimplyLuma/linux
 # at the current base (docs/devices.md, "Adding a device"); the tag appears when
-# that branch first rides a luma-kernel release. Work verified running on the
-# phone over the Luma base: LK V02.00.06 carve-outs, CPU idle, the APLL2 clock
-# fix, the DSI/DSC panel (1080x1200, 60/90/120 Hz), AW9523B keyboard and MT6363
-# keys, the CST76xx trackpad, haptics, the SH366100 fuel gauge, reboot-mode
-# into LK fastboot, Wi-Fi and Bluetooth data through CONNSYS, and speaker,
-# earpiece and microphone audio (MT6369 codec, FourSemi amp). Not yet
-# working: system suspend (mtk_wdt resets during suspend), Bluetooth call
-# audio (SCO is wired to the hardware PCM path, not HCI), GNSS, cameras,
-# the fingerprint reader, and the SCP sensors.
+# that branch first rides a luma-kernel release.
+# Seen working on the phone with that branch on 7.2.15: boot from microSD, the
+# DSI/DSC panel at 1080x1200 and 120 Hz with screen off and on, brightness,
+# touch, keyboard, trackpad, speaker, panthor, USB gadget, Wi-Fi and Bluetooth
+# through CONNSYS, the SH366100 fuel gauge, charging from a computer port, CPU
+# idle, LVTS temperatures with CPU and GPU throttling, unlocking with the
+# fingerprint reader, and suspend to idle, woken by the power key and by
+# plugging in USB. The motion, light and proximity sensors work as well, but
+# their transport is an out-of-tree module. Suspend is shallow: the 26 MHz
+# clock and vcore stay on.
+# Seen on earlier builds of the same code only: earpiece and microphone, 11 W
+# Type-C charging, reboot into fastboot. Not working or never tried: GNSS, NFC,
+# USB host and Power Delivery, refresh rates other than 120 Hz.
 # The tag and release below are PLANNED names, not published refs: only
 # Luma's kernel-release process creates luma-kernel-* tags. Replace them
 # with the first release that actually carries the mt6878 family branch.
