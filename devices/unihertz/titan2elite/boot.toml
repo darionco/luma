@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0
+# Boot policy for the Unihertz Titan 2 Elite. Format and page size come from
+# socs/mediatek/mt6878/soc.toml. Android stays on slot a; Luma uses slot b only.
+# The kernel ignores the device tree the bootloader passes and boots with its
+# built-in one and its built-in initramfs, which starts Luma from the microSD
+# card; these arguments are /chosen/bootargs in that device tree, verbatim,
+# in this order (mt6878 display tip: the display and DSI quirks are device
+# tree properties, not module parameters).
+schema = 1
+partition = "boot_b"
+partition_size = 67108864
+
+[cmdline]
+args = [
+  "clk_ignore_unused",
+  "pd_ignore_unused",
+  "rdinit=/init",
+  "loglevel=8",
+  "panic=5",
+  "softlockup_panic=1",
+]
+generated = []
+forbidden = ["selinux=0", "enforcing=0", "lsm="]
+
+[avb]
+# vbmeta covers the slot-a chain, which stays stock. Every boot image built and
+# flashed for this phone so far carries an AVB hash footer signed with the
+# public AOSP test key (an integrity envelope, not verified boot); an unlocked
+# bootloader accepts it. vbmeta itself is never written.
+footer = "hash"
+algorithm = "SHA256_RSA2048"
+hash_algorithm = "sha256"
+vbmeta = "untouched"
+
+[dtbo]
+# The bootloader checks the signature of dtbo and stops if it is not
+# Unihertz's, so dtbo_a stays as shipped. The kernel does not use it.
+policy = "stock"
+partitions = ["dtbo_a"]

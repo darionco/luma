@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: Apache-2.0
+schema = 1
+vendor = "unihertz"
+codename = "titan2elite"
+name = "Unihertz Titan 2 Elite"
+marketing_name = "Unihertz Titan 2 Elite"
+form_factor = "phone"
+year = 2025
+soc = "mediatek/mt6878"
+tier = "experimental"
+maintainers = ["@darionco"]
+
+[kernel]
+# Not yet published: Luma creates the `mt6878` family branch on SimplyLuma/linux
+# at the current base (docs/devices.md, "Adding a device"); the tag appears when
+# that branch first rides a luma-kernel release. Work verified running on the
+# phone over the Luma base: LK V02.00.06 carve-outs, CPU idle, the APLL2 clock
+# fix, the DSI/DSC panel (1080x1200, 60/90/120 Hz), AW9523B keyboard and MT6363
+# keys, the CST76xx trackpad, haptics, the SH366100 fuel gauge, reboot-mode
+# into LK fastboot, Wi-Fi and Bluetooth data through CONNSYS, and speaker,
+# earpiece and microphone audio (MT6369 codec, FourSemi amp). Not yet
+# working: system suspend (mtk_wdt resets during suspend), Bluetooth call
+# audio (SCO is wired to the hardware PCM path, not HCI), GNSS, cameras,
+# the fingerprint reader, and the SCP sensors.
+# The tag and release below are PLANNED names, not published refs: only
+# Luma's kernel-release process creates luma-kernel-* tags. Replace them
+# with the first release that actually carries the mt6878 family branch.
+tag = "luma-kernel-7.2.15-mt6878"
+release = "7.2.15-mt6878"
+config = "luma/config/mt6878.fragment"
+dtb = "mediatek/mt6878-unihertz-titan2-elite.dtb"
+
+[boot]
+config = "boot.toml"
+
+[userspace]
+# The device platform packages, all built from source in the device
+# repository (docs/devices.md step 5): CONNSYS Wi-Fi/Bluetooth out-of-tree
+# modules (titan2e-kernel-modules); and in luma-titan2e-platform the
+# first-boot firmware extraction from the phone's own partitions, the
+# CONNSYS and audio bring-up services, the ALSA UCM2 Titan2Elite profile and
+# its WirePlumber drop-in, the boot-slot success marker and the Android
+# switcher, and the CCCI modem stack with its eSIM broker; lpac-titan2e
+# drives eSIM management.
+rpm_requires = ["luma-titan2e-platform", "titan2e-kernel-modules", "lpac-titan2e"]
+
+[firmware]
+# Wi-Fi/Bluetooth RAM images and configuration and the FourSemi speaker
+# amplifier tables. A device package copies them from the phone's own vendor
+# partition, read-only, on first boot; they never enter git. The per-phone
+# Wi-Fi and Bluetooth calibration (nvdata WIFI, BT_Addr) is copied next to
+# them and is deliberately not listed: it is identity data.
+manifest = "firmware.manifest"
+manifest_sha256 = "679a1aa34a39a882d5dade570d3a33f487f9eb8038a8466d6781d180ad996374"
+files = 10
+store = "/var/lib/titan2e-connsys/firmware"
+
+[install]
+guide = "INSTALL.md"
+method = "fastboot"
+# Partitions the install must never erase or write. nvram, nvdata, nvcfg,
+# protect1, protect2 and proinfo hold the phone's own radio calibration and
+# identity, including its IMEI. boot_a, init_boot_a and the dtbo, vbmeta and
+# vendor_boot pairs hold the Android boot chain and its verified-boot
+# metadata. Luma writes only boot_b, and the boot-slot record in misc.
+preserve = [
+  "nvram", "nvdata", "nvcfg", "protect1", "protect2", "proinfo",
+  "md_sec", "sec1", "seccfg", "otp", "frp", "modem_a", "modem_b",
+  "boot_a", "init_boot_a", "init_boot_b",
+  "connsys_wifi_a", "connsys_wifi_b", "connsys_bt_a", "connsys_bt_b",
+  "connsys_gnss_a", "connsys_gnss_b", "dtbo_a", "dtbo_b",
+  "vbmeta_a", "vbmeta_b", "vendor_boot_a", "vendor_boot_b",
+  "lk_a", "lk_b", "super", "gpt",
+]
+
+[updates]
+# The one ARM OS commit, unchanged; the phone boots it from the microSD card.
+ostree_ref = "luma/1/aarch64/nightly"
